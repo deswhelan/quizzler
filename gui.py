@@ -47,7 +47,18 @@ class QuizGui:
 
     def display_next_question(self):
         question_text = self.quiz.next_question()
+        self.canvas.config(bg="white")
         self.canvas.itemconfig(self.question_text, text=question_text)
 
     def check_answer(self, answer: str):
-        self.quiz.check_answer(answer)
+        is_correct = self.quiz.check_answer(answer)
+        self.indicate_answer_accuracy(is_correct)
+        self.window.after(1000, self.display_next_question)
+
+    def indicate_answer_accuracy(self, is_correct):
+        background_colour = "green" if is_correct else "red"
+        self.update_background_colour(background_colour)
+
+    def update_background_colour(self, colour):
+        self.canvas.config(bg=colour)
+        self.window.update()
