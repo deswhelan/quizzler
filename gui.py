@@ -1,4 +1,5 @@
 from tkinter import *
+from quiz_brain import QuizBrain
 
 FONT = ("Arial", 20, "italic")
 THEME_COLOR = "#375362"
@@ -8,7 +9,8 @@ def test_command():
 
 class QuizGui:
 
-    def __init__(self):
+    def __init__(self, quiz_brain: QuizBrain):
+        self.quiz = quiz_brain
         self.true_img = None
         self.false_img = None
         self.label_score = None
@@ -21,8 +23,8 @@ class QuizGui:
         self.window.config(bg=THEME_COLOR, padx=20, pady=20)
         self.initialise_score()
         self.initialise_canvas()
+        self.display_next_question()
         self.add_buttons()
-
         self.window.mainloop()
 
     def initialise_score(self):
@@ -30,16 +32,22 @@ class QuizGui:
         self.label_score.grid(column=1, row=0, pady=(0, 20))
 
     def initialise_canvas(self):
-        self.canvas = Canvas(width=300, height=250, highlightthickness=0)
-        self.question_text = self.canvas.create_text(150, 125, text="Test questions?", font=FONT)
-        self.canvas.grid(column=0, row=1, columnspan=2, pady=(0, 20))
+        self.canvas = Canvas(width=500, height=250, highlightthickness=0)
+        self.question_text = self.canvas.create_text(250, 125, font=FONT, fill=THEME_COLOR, width=480)
+        self.canvas.grid(column=0, row=1, columnspan=2, pady=50)
 
     def add_buttons(self):
         self.true_img = PhotoImage(file="./images/true.png")
-        self.button_true = Button(image=self.true_img, command=test_command, highlightthickness=0)
+        self.button_true = Button(image=self.true_img, command= lambda: self.check_answer("True"), highlightthickness=0)
         self.button_true.grid(column=0, row=2)
 
         self.false_img = PhotoImage(file="./images/false.png")
-        self.button_false = Button(image=self.false_img, command=test_command, highlightthickness=0)
+        self.button_false = Button(image=self.false_img, command= lambda: self.check_answer("False"), highlightthickness=0)
         self.button_false.grid(column=1, row=2)
 
+    def display_next_question(self):
+        question_text = self.quiz.next_question()
+        self.canvas.itemconfig(self.question_text, text=question_text)
+
+    def check_answer(self, answer: str):
+        self.quiz.check_answer(answer)
