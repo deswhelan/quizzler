@@ -46,9 +46,14 @@ class QuizGui:
         self.button_false.grid(column=1, row=2)
 
     def display_next_question(self):
-        question_text = self.quiz.next_question()
         self.canvas.config(bg="white")
-        self.canvas.itemconfig(self.question_text, text=question_text)
+        if self.quiz.still_has_questions():
+            question_text = self.quiz.next_question()
+            self.canvas.itemconfig(self.question_text, text=question_text)
+        else:
+            self.canvas.itemconfig(self.question_text, text="You have completed the quiz!")
+            self.button_true.config(state="disabled")
+            self.button_false.config(state="disabled")
 
     def handle_answer(self, answer: str):
         is_correct = self.quiz.check_answer(answer)
