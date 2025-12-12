@@ -21,14 +21,14 @@ class QuizGui:
         self.window = Tk()
         self.window.title("Quizzler")
         self.window.config(bg=THEME_COLOR, padx=20, pady=20)
-        self.initialise_score()
+        self.display_score()
         self.initialise_canvas()
         self.display_next_question()
         self.add_buttons()
         self.window.mainloop()
 
-    def initialise_score(self):
-        self.label_score = Label(text="Score: 0", bg=THEME_COLOR, fg="white")
+    def display_score(self):
+        self.label_score = Label(text=f"Score: {self.quiz.score}", bg=THEME_COLOR, fg="white")
         self.label_score.grid(column=1, row=0, pady=(0, 20))
 
     def initialise_canvas(self):
@@ -38,11 +38,11 @@ class QuizGui:
 
     def add_buttons(self):
         self.true_img = PhotoImage(file="./images/true.png")
-        self.button_true = Button(image=self.true_img, command= lambda: self.check_answer("True"), highlightthickness=0)
+        self.button_true = Button(image=self.true_img, command= lambda: self.handle_answer("True"), highlightthickness=0)
         self.button_true.grid(column=0, row=2)
 
         self.false_img = PhotoImage(file="./images/false.png")
-        self.button_false = Button(image=self.false_img, command= lambda: self.check_answer("False"), highlightthickness=0)
+        self.button_false = Button(image=self.false_img, command= lambda: self.handle_answer("False"), highlightthickness=0)
         self.button_false.grid(column=1, row=2)
 
     def display_next_question(self):
@@ -50,9 +50,10 @@ class QuizGui:
         self.canvas.config(bg="white")
         self.canvas.itemconfig(self.question_text, text=question_text)
 
-    def check_answer(self, answer: str):
+    def handle_answer(self, answer: str):
         is_correct = self.quiz.check_answer(answer)
         self.indicate_answer_accuracy(is_correct)
+        self.display_score()
         self.window.after(1000, self.display_next_question)
 
     def indicate_answer_accuracy(self, is_correct):
